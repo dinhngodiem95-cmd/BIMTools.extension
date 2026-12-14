@@ -1,0 +1,3 @@
+title: "Đảo\nTrong/Ngoài"
+tooltip: "Đảo phía trong và phía ngoài của tường đang chọn (đổi chỗ các lớp), giữ nguyên vị trí tường. Khác lệnh Flip của Revit: tường không bị nhảy khi Location Line là mặt hoàn thiện. Chưa chọn gì thì tool cho bạn pick tường."
+author: "BIM Tools"
