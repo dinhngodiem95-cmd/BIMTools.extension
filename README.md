@@ -13,6 +13,14 @@ Extension pyRevit cho Revit có nút **Xuất Excel**: xuất một hoặc nhi�
 - Cột bị ẩn trong Revit không được xuất.
 - Phía trên mỗi sheet ghi tên dự án và thời gian xuất.
 
+## Đổi tên & đánh số Sheet (BIM Tools → Bản vẽ → Đổi tên Sheet)
+
+- Bảng liệt kê mọi Sheet, sắp theo số. Sheet đang chọn trong Project Browser được tick sẵn.
+- **Đánh số thứ tự**: tiền tố, số bắt đầu, bước nhảy, số chữ số (01, 001...), hậu tố. Số đánh theo thứ tự các dòng đang tick; đổi thứ tự bằng nút **Lên / Xuống**.
+- **Đổi tên**: tìm/thay thế (có hoặc không phân biệt hoa thường), thêm trước, thêm sau, IN HOA / chữ thường. Cũng có thể sửa tay ô "Tên mới".
+- Xem trước số và tên mới. Báo lỗi khi trùng số (giữa các sheet đổi hoặc với sheet khác), tên trống hoặc có ký tự Revit không cho dùng; khi có lỗi thì không cho áp dụng.
+- Đảo số giữa các sheet được (đổi qua số tạm trong cùng một lần). Tất cả nằm trong một Transaction nên Ctrl+Z một lần là hoàn tác.
+
 ## Yêu cầu
 
 - Revit (đã thử trên Revit 2024)
