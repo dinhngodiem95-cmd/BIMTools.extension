@@ -97,6 +97,54 @@ class ViewRow(forms.Reactive):
         self._target = value
 
 
+class VpRow(forms.Reactive):
+    """Một viewport trên sheet (một ô)."""
+    def __init__(self, vp, slot):
+        self.vp = vp
+        self.view = doc.GetElement(vp.ViewId)
+        self.slot = slot
+        self._new = None
+
+    @property
+    def cur_name(self):
+        return self.view.Name
+
+    @property
+    def scale_text(self):
+        try:
+            return u"1:{}".format(self.view.Scale)
+        except Exception:
+            return u""
+
+    @forms.reactive
+    def new_name(self):
+        return self._new.name if self._new else u""
+
+    @new_name.setter
+    def new_name(self, value):
+        pass
+
+    def set_new(self, row):
+        self._new = row
+        self.OnPropertyChanged("new_name")
+
+
+class CandItem(object):
+    def __init__(self, row):
+        self.row = row
+        self.label = u"{}   [{} · {}]".format(row.name, row.kind, row.scale_text)
+
+
+def viewport_rows(sheet):
+    vps = [doc.GetElement(i) for i in sheet.GetAllViewports()]
+    vps = [v for v in vps if v is not None]
+    def key(vp):
+        c = vp.GetBoxCenter()
+        return (-int(round(c.Y / MM / 40.0)), c.X)
+    vps.sort(key=key)
+    return [VpRow(vp, i + 1) for i, vp in enumerate(vps)]
+
+
 def collect_views():
     placed = {}
     for vp in DB.FilteredElementCollector(doc).OfClass(DB.Viewport):
@@ -137,9 +185,25 @@ class ViewPlacer(forms.WPFWindow):
         self.cmb_vtype.ItemsSource = kinds
         self.cmb_vtype.SelectedIndex = 0
         self.tb_area = None   # vùng khung tên đo được (minX, minY, maxX, maxY) mm
+        # --- tab Thay view
+        self.sheets = sorted([sh for sh in DB.FilteredElementCollector(doc).OfClass(DB.ViewSheet)
+                              if not sh.IsPlaceholder and sh.GetAllViewports().Count > 0],
+                             key=lambda sh: natural_key(sh.SheetNumber))
+        self.cmb_sheet.ItemsSource = [u"{} - {}".format(sh.SheetNumber, sh.Name) for sh in self.sheets]
+        self.cmb_ctype.ItemsSource = [u"Drafting", u"Tất cả"]
+        self.cmb_ctype.SelectedIndex = 0
+        self.vp_rows = []
         self._ready = True
         self.refresh_grid()
         self.recompute()
+        if self.sheets:
+            act = revit.uidoc.ActiveView
+            idx = 0
+            for i, sh in enumerate(self.sheets):
+                if sh.Id == act.Id:
+                    idx = i
+            self.cmb_sheet.SelectedIndex = idx
+        self.refresh_candidates()
 
     # ---------------------------------------------------------------- vùng giấy
     def measure_titleblock(self, symbol):
@@ -322,6 +386,137 @@ class ViewPlacer(forms.WPFWindow):
     def close_click(self, sender, args):
         self.Close()
 
+    # ================================================================ THAY VIEW
+    def current_sheet(self):
+        i = self.cmb_sheet.SelectedIndex
+        return self.sheets[i] if 0 <= i < len(self.sheets) else None
+
+    def load_sheet(self):
+        sh = self.current_sheet()
+        self.vp_rows = viewport_rows(sh) if sh else []
+        self.dg_vp.ItemsSource = None
+        self.dg_vp.ItemsSource = self.vp_rows
+        self.update_rsum()
+
+    def refresh_candidates(self):
+        flt = (self.tb_cfilter.Text or u"").strip().lower()
+        only_draft = self.cmb_ctype.SelectedIndex == 0
+        used = set(id(r._new) for r in self.vp_rows if r._new)
+        items = []
+        for r in self.rows:
+            if r.on_sheet and r.kind_type != DB.ViewType.Legend:
+                continue
+            if only_draft and r.kind_type != DB.ViewType.DraftingView:
+                continue
+            if flt and flt not in r.name.lower():
+                continue
+            if id(r) in used:
+                continue
+            items.append(CandItem(r))
+        self.lb_cand.ItemsSource = items
+
+    def update_rsum(self):
+        n = len([r for r in self.vp_rows if r._new])
+        self.tx_rsum.Text = u"Sheet có {} view  •  Sẽ thay: {}".format(len(self.vp_rows), n)
+        self.bt_replace.IsEnabled = n > 0
+
+    def sheet_changed(self, sender, args):
+        if self._ready:
+            self.load_sheet()
+            self.refresh_candidates()
+
+    def cand_filter_changed(self, sender, args):
+        if self._ready:
+            self.refresh_candidates()
+
+    def assign_click(self, sender, args):
+        vp_row = self.dg_vp.SelectedItem
+        cand = self.lb_cand.SelectedItem
+        if vp_row is None or cand is None:
+            forms.alert(u"Chọn 1 ô bên trái và 1 view mới bên phải.", title=u"Thay view")
+            return
+        vp_row.set_new(cand.row)
+        self.refresh_candidates()
+        self.update_rsum()
+
+    def unassign_click(self, sender, args):
+        vp_row = self.dg_vp.SelectedItem
+        if vp_row is not None:
+            vp_row.set_new(None)
+            self.refresh_candidates()
+            self.update_rsum()
+
+    def replace_click(self, sender, args):
+        sh = self.current_sheet()
+        todo = [r for r in self.vp_rows if r._new]
+        if not sh or not todo:
+            return
+        lines = u"\n".join(u"Ô {}: {}  →  {}".format(r.slot, r.cur_name, r._new.name) for r in todo)
+        if not forms.alert(u"Thay {} view trên sheet {}?\n\n{}".format(len(todo), sh.SheetNumber, lines),
+                           title=u"Xác nhận", yes=True, no=True):
+            return
+        fit = bool(self.cb_r_fit.IsChecked)
+        done, rescaled, too_big, failed = 0, [], [], []
+        with revit.Transaction(u"BIM Tools: Thay view trên Sheet"):
+            info = []
+            for r in todo:
+                vp = r.vp
+                ol = vp.GetBoxOutline()
+                info.append((r, vp.GetBoxCenter(), vp.GetTypeId(),
+                             (ol.MaximumPoint.X - ol.MinimumPoint.X) / MM,
+                             (ol.MaximumPoint.Y - ol.MinimumPoint.Y) / MM))
+            # gỡ view cũ trước
+            for r, c, t, w, h in info:
+                doc.Delete(r.vp.Id)
+            doc.Regenerate()
+            for r, center, vtype, w, h in info:
+                v = r._new.view
+                if not DB.Viewport.CanAddViewToSheet(doc, sh.Id, v.Id):
+                    failed.append(v.Name)
+                    # đặt lại view cũ để không mất
+                    if DB.Viewport.CanAddViewToSheet(doc, sh.Id, r.view.Id):
+                        old = DB.Viewport.Create(doc, sh.Id, r.view.Id, center)
+                        old.ChangeTypeId(vtype)
+                    continue
+                nvp = DB.Viewport.Create(doc, sh.Id, v.Id, center)
+                try:
+                    nvp.ChangeTypeId(vtype)
+                except Exception:
+                    pass
+                doc.Regenerate()
+                ol = nvp.GetBoxOutline()
+                bw = (ol.MaximumPoint.X - ol.MinimumPoint.X) / MM
+                bh = (ol.MaximumPoint.Y - ol.MinimumPoint.Y) / MM
+                if bw > w + 0.5 or bh > h + 0.5:
+                    if fit and v.ViewType != DB.ViewType.Legend:
+                        need = v.Scale * max(bw / w, bh / h)
+                        new = next((sc for sc in STD_SCALES if sc >= need), None)
+                        if new:
+                            oldsc = v.Scale
+                            v.Scale = new
+                            doc.Regenerate()
+                            rescaled.append(u"{} (1:{} → 1:{})".format(v.Name, oldsc, new))
+                    else:
+                        too_big.append(u"{} ({:.0f}×{:.0f} mm, ô cũ {:.0f}×{:.0f})".format(v.Name, bw, bh, w, h))
+                nvp.SetBoxCenter(center)
+                # cập nhật trạng thái danh sách tab 1
+                r._new.on_sheet = sh.SheetNumber
+                for vr in self.rows:
+                    if vr.view.Id == r.view.Id:
+                        vr.on_sheet = None
+                done += 1
+        self.load_sheet()
+        self.refresh_candidates()
+        self.recompute()
+        msg = u"Đã thay {} view trên sheet {}.".format(done, sh.SheetNumber)
+        if rescaled:
+            msg += u"\n\nĐã đổi tỉ lệ cho vừa:\n" + u"\n".join(rescaled)
+        if too_big:
+            msg += u"\n\nView mới to hơn khung view cũ:\n" + u"\n".join(too_big)
+        if failed:
+            msg += u"\n\nKhông đặt được:\n" + u"\n".join(failed)
+        forms.alert(msg, title=u"Kết quả")
+
     # ---------------------------------------------------------------- thực hiện
     def apply_click(self, sender, args):
         todo = [r for r in self.rows if r.checked]
@@ -400,6 +595,14 @@ class ViewPlacer(forms.WPFWindow):
                     placed += 1
 
         self.recompute()
+        # cập nhật danh sách sheet ở tab Thay view
+        self.sheets = sorted([sh for sh in DB.FilteredElementCollector(doc).OfClass(DB.ViewSheet)
+                              if not sh.IsPlaceholder and sh.GetAllViewports().Count > 0],
+                             key=lambda sh: natural_key(sh.SheetNumber))
+        self.cmb_sheet.ItemsSource = [u"{} - {}".format(sh.SheetNumber, sh.Name) for sh in self.sheets]
+        if self.sheets:
+            self.cmb_sheet.SelectedIndex = 0
+        self.refresh_candidates()
         msg = u"Đã tạo {} sheet ({} … {}), đặt {} view.".format(
             len(made), made[0] if made else u"", made[-1] if made else u"", placed)
         if rescaled:
@@ -413,7 +616,19 @@ class ViewPlacer(forms.WPFWindow):
 
 win = ViewPlacer()
 sel_ids = set(i.IntegerValue for i in revit.uidoc.Selection.GetElementIds())
-if sel_ids:
+# đang chọn viewport trên sheet -> mở thẳng tab Thay view, chọn sẵn ô đó
+sel_vps = [doc.GetElement(DB.ElementId(i)) for i in sel_ids]
+sel_vps = [e for e in sel_vps if isinstance(e, DB.Viewport)]
+if sel_vps:
+    vp0 = sel_vps[0]
+    for i, sh in enumerate(win.sheets):
+        if sh.Id == vp0.SheetId:
+            win.cmb_sheet.SelectedIndex = i
+    for r in win.vp_rows:
+        if r.vp.Id == vp0.Id:
+            win.dg_vp.SelectedItem = r
+    win.tabs.SelectedIndex = 1
+elif sel_ids:
     win._busy = True
     for r in win.rows:
         if r.view.Id.IntegerValue in sel_ids:
