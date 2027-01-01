@@ -59,12 +59,10 @@ def register():
     if UpdaterRegistry.IsUpdaterRegistered(uid):
         UpdaterRegistry.UnregisterUpdater(uid)
     UpdaterRegistry.RegisterUpdater(updater, True)   # True = tuỳ chọn, file mở ở máy khác không báo lỗi
+    # Mọi thay đổi của view (tỉ lệ, đổi tên...). Đổi tên view không báo qua
+    # thông số VIEW_NAME nên phải bắt "thay đổi bất kỳ"; chỉ ghi khi giá trị khác.
     UpdaterRegistry.AddTrigger(
-        uid, ElementClassFilter(View),
-        Element.GetChangeTypeParameter(ElementId(BuiltInParameter.VIEW_SCALE)))
-    UpdaterRegistry.AddTrigger(
-        uid, ElementClassFilter(View),
-        Element.GetChangeTypeParameter(ElementId(BuiltInParameter.VIEW_NAME)))
+        uid, ElementClassFilter(View), Element.GetChangeTypeAny())
     UpdaterRegistry.AddTrigger(
         uid, ElementCategoryFilter(BuiltInCategory.OST_GenericAnnotation),
         Element.GetChangeTypeElementAddition())
