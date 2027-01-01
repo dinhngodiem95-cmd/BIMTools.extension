@@ -24,7 +24,7 @@ Extension pyRevit cho Revit có nút **Xuất Excel**: xuất một hoặc nhi�
 ## Tự cập nhật tỉ lệ và tiêu đề trong khung 2D (BIM Tools → Bản vẽ → Cập nhật tỉ lệ)
 
 - Family annotation (vd Khung 2D) có thông số chữ **Instance** tên `TiLe` (hoặc `Ti_le`, `Tỉ lệ`) sẽ được ghi tỉ lệ của view chứa nó, dạng `1:50`.
-- Thông số chữ `Tieu_de` được ghi **tên view**. Khung nào muốn giữ tiêu đề gõ tay: thêm thông số Yes/No `Tieu_de_tu_dong` vào family và bỏ tick cho khung đó.
+- Thông số chữ `Tieu_de` được ghi **tên view**; trong tên view gõ `//` ở chỗ muốn xuống dòng (vd `CHI TIẾT CỬA // TẦNG 1`). Khung nào muốn giữ tiêu đề gõ tay: thêm thông số Yes/No `Tieu_de_tu_dong` vào family và bỏ tick cho khung đó.
 - **Tự động**: khi pyRevit khởi động, `startup.py` đăng ký bộ cập nhật (IUpdater). Đổi Scale hoặc tên view, đặt khung mới hoặc copy khung sang view khác thì `TiLe` tự đổi theo.
 - Nút **Cập nhật tỉ lệ**: quét toàn dự án, dùng cho các khung đặt từ trước khi cài bản này.
 - Bộ cập nhật đăng ký ở chế độ tuỳ chọn, nên mở file ở máy không cài BIM Tools vẫn bình thường (chỉ không tự cập nhật).

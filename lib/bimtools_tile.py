@@ -16,6 +16,15 @@ TITLE_NAMES = [u"Tieu_de", u"TieuDe", u"Tiêu đề"]
 TITLE_SWITCH = u"Tieu_de_tu_dong"
 
 
+LINE_BREAK = u"//"   # trong tên view, "//" = xuống dòng ở tiêu đề
+
+
+def title_text(view):
+    """Tên view; mỗi dấu // được đổi thành xuống dòng."""
+    parts = [x.strip() for x in view.Name.split(LINE_BREAK)]
+    return u"\r\n".join(x for x in parts if x)
+
+
 def scale_text(view):
     try:
         return u"1:{}".format(view.Scale)
@@ -64,7 +73,7 @@ def update_instance(doc, inst):
     if not isinstance(view, View):
         return False
     a = _set(find_param(inst), scale_text(view))
-    b = _set(find_title(inst), view.Name)
+    b = _set(find_title(inst), title_text(view))
     return a or b
 
 
