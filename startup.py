@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
 """BIM Tools - chạy khi pyRevit khởi động / Reload.
 
-Đăng ký bộ tự động cập nhật tỉ lệ: khi đổi Scale của view, hoặc khi đặt
-family annotation mới (vd Khung 2D) có thông số chữ "TiLe", thông số này
-được ghi "1:xx" theo tỉ lệ của view chứa nó.
+Đăng ký bộ tự động cập nhật: khi đổi Scale hoặc tên của view, hoặc khi đặt
+family annotation mới (vd Khung 2D), thông số "TiLe" được ghi "1:xx" và
+"Tieu_de" được ghi tên view chứa nó.
 """
 import os
 import sys
@@ -26,7 +26,7 @@ class TiLeUpdater(IUpdater):
     def Execute(self, data):
         try:
             doc = data.GetDocument()
-            # 1. view đổi tỉ lệ -> cập nhật mọi annotation trong view đó
+            # 1. view đổi tỉ lệ / tên -> cập nhật mọi annotation trong view đó
             for vid in data.GetModifiedElementIds():
                 v = doc.GetElement(vid)
                 if isinstance(v, View):
@@ -62,6 +62,9 @@ def register():
     UpdaterRegistry.AddTrigger(
         uid, ElementClassFilter(View),
         Element.GetChangeTypeParameter(ElementId(BuiltInParameter.VIEW_SCALE)))
+    UpdaterRegistry.AddTrigger(
+        uid, ElementClassFilter(View),
+        Element.GetChangeTypeParameter(ElementId(BuiltInParameter.VIEW_NAME)))
     UpdaterRegistry.AddTrigger(
         uid, ElementCategoryFilter(BuiltInCategory.OST_GenericAnnotation),
         Element.GetChangeTypeElementAddition())
