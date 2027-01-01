@@ -21,6 +21,13 @@ Extension pyRevit cho Revit có nút **Xuất Excel**: xuất một hoặc nhi�
 - Xem trước số và tên mới. Báo lỗi khi trùng số (giữa các sheet đổi hoặc với sheet khác), tên trống hoặc có ký tự Revit không cho dùng; khi có lỗi thì không cho áp dụng.
 - Đảo số giữa các sheet được (đổi qua số tạm trong cùng một lần). Tất cả nằm trong một Transaction nên Ctrl+Z một lần là hoàn tác.
 
+## Tự cập nhật tỉ lệ trong khung 2D (BIM Tools → Bản vẽ → Cập nhật tỉ lệ)
+
+- Family annotation (vd Khung 2D) có thông số chữ **Instance** tên `TiLe` (hoặc `Ti_le`, `Tỉ lệ`) sẽ được ghi tỉ lệ của view chứa nó, dạng `1:50`.
+- **Tự động**: khi pyRevit khởi động, `startup.py` đăng ký bộ cập nhật (IUpdater). Đổi Scale của view, đặt khung mới hoặc copy khung sang view khác thì `TiLe` tự đổi theo.
+- Nút **Cập nhật tỉ lệ**: quét toàn dự án, dùng cho các khung đặt từ trước khi cài bản này.
+- Bộ cập nhật đăng ký ở chế độ tuỳ chọn, nên mở file ở máy không cài BIM Tools vẫn bình thường (chỉ không tự cập nhật).
+
 ## Yêu cầu
 
 - Revit (đã thử trên Revit 2024)

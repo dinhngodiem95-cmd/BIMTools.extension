@@ -1,0 +1,3 @@
+title: "Cập nhật\nTỉ lệ"
+tooltip: "Ghi tỉ lệ của view (1:xx) vào thông số chữ TiLe của các family annotation (vd Khung 2D) trong toàn dự án. Bình thường việc này chạy tự động khi đổi tỉ lệ view; nút này dùng cho các khung đặt từ trước."
+author: "BIM Tools"
