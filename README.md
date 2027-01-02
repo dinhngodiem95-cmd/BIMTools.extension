@@ -1,6 +1,8 @@
-# BIM Tools – pyRevit extension
+# BIM Tools
 
-Extension pyRevit cho Revit có nút **Xuất Excel**: xuất một hoặc nhiều bảng thống kê (Schedule) ra file Excel `.xlsx`.
+**Tên nút (tiếng Anh):** Sheets: Rename Sheets, Views to Sheets, Update Scale · Modify: Swap Int/Ext · Selection: Select Host, Select Hosted · Schedules: Export Excel · Utilities: Tab Color by File, Color by Category. – pyRevit extension
+
+Extension pyRevit cho Revit có nút **Export Excel**: xuất một hoặc nhiều bảng thống kê (Schedule) ra file Excel `.xlsx`.
 
 ![tab](https://img.shields.io/badge/pyRevit-extension-green) ![revit](https://img.shields.io/badge/Revit-2024-blue)
 
@@ -13,7 +15,7 @@ Extension pyRevit cho Revit có nút **Xuất Excel**: xuất một hoặc nhi�
 - Cột bị ẩn trong Revit không được xuất.
 - Phía trên mỗi sheet ghi tên dự án và thời gian xuất.
 
-## Đổi tên & đánh số Sheet (BIM Tools → Bản vẽ → Đổi tên Sheet)
+## Đổi tên & đánh số Sheet (BIM Tools → Sheets → Rename Sheets)
 
 - Bảng liệt kê mọi Sheet, sắp theo số. Sheet đang chọn trong Project Browser được tick sẵn.
 - **Đánh số thứ tự**: tiền tố, số bắt đầu, bước nhảy, số chữ số (01, 001...), hậu tố. Số đánh theo thứ tự các dòng đang tick; đổi thứ tự bằng nút **Lên / Xuống**.
@@ -29,7 +31,7 @@ Extension pyRevit cho Revit có nút **Xuất Excel**: xuất một hoặc nhi�
 - Nút **Cập nhật tỉ lệ**: quét toàn dự án, dùng cho các khung đặt từ trước khi cài bản này.
 - Bộ cập nhật đăng ký ở chế độ tuỳ chọn, nên mở file ở máy không cài BIM Tools vẫn bình thường (chỉ không tự cập nhật).
 
-## Tô màu Category (BIM Tools → Tiện ích → Tô màu Category)
+## Tô màu Category (BIM Tools → Utilities → Color by Category)
 
 - Cửa sổ liệt kê các Category trong view, mỗi dòng có ô màu. Chọn **dải màu** (Mặc định, Pastel, Kiến trúc, Lạnh, Nóng, Tự tạo) rồi bấm **Áp dải màu cho tất cả**.
 - Tự tạo dải: bấm ô màu trong dải để sửa, **+ / –** để thêm/bớt màu, rồi **Lưu dải hiện tại thành 'Tự tạo'** (nhớ cho lần sau).
@@ -59,7 +61,7 @@ pyrevit extend ui BIMTools https://github.com/dinhngodiem95-cmd/BIMTools.extensi
 ## Sử dụng
 
 1. Mở project có bảng thống kê.
-2. Bấm **BIM Tools → Thống kê → Xuất Excel**.
+2. Bấm **BIM Tools → Schedules → Export Excel**.
 3. Tick các bảng cần xuất rồi bấm **Xuất Excel**.
 4. Chọn nơi lưu file. Khi xuất xong, công cụ hỏi có mở file ngay không.
 
