@@ -10,6 +10,7 @@ PLAN_TYPES = [DB.ViewType.FloorPlan, DB.ViewType.CeilingPlan, DB.ViewType.Engine
               DB.ViewType.AreaPlan]
 SECT_TYPES = [DB.ViewType.Section, DB.ViewType.Elevation, DB.ViewType.Detail]
 MM = 1.0 / 304.8
+SKIP_CATS = [int(DB.BuiltInCategory.OST_Cameras), int(DB.BuiltInCategory.OST_SectionBox)]
 
 
 def is_source(v):
@@ -65,6 +66,8 @@ def model_extents(view):
         c = e.Category
         if c is None or c.CategoryType != DB.CategoryType.Model or isinstance(e, DB.RevitLinkInstance):
             continue
+        if c.Id.IntegerValue in SKIP_CATS:
+            continue
         bb = e.get_BoundingBox(None)
         if bb is None:
             continue
@@ -74,7 +77,8 @@ def model_extents(view):
             mx[i] = max(mx[i], a)
     if mn[0] > mx[0]:
         return None
-    return DB.XYZ(*mn), DB.XYZ(*mx)
+    pad = 300 * MM
+    return DB.XYZ(mn[0] - pad, mn[1] - pad, mn[2]), DB.XYZ(mx[0] + pad, mx[1] + pad, mx[2])
 
 
 def plan_box(view):
