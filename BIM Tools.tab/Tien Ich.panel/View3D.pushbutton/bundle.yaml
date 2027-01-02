@@ -1,0 +1,3 @@
+title: "3D from\nView"
+tooltip: "Mở ngay view 3D cắt theo mặt bằng / mặt cắt / mặt đứng (thay cho Orient to View). Dùng view đang mở, hoặc các view đang chọn trong Project Browser; nếu đang ở 3D/sheet thì hiện danh sách để chọn. View 3D tên '3D - <tên view>' được tạo một lần và cập nhật lại ở các lần sau."
+author: "BIM Tools"

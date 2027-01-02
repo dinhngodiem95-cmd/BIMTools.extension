@@ -1,6 +1,6 @@
 # BIM Tools – pyRevit extension
 
-**Các nút:** Sheets: Rename Sheets, Views to Sheets, Update Scale · Modify: Swap Int/Ext · Selection: Select Host, Select Hosted · Schedules: Export Excel · Utilities: Tab Color by File, Color by Category.
+**Các nút:** Sheets: Rename Sheets, Views to Sheets, Update Scale · Modify: Swap Int/Ext · Selection: Select Host, Select Hosted · Schedules: Export Excel · Utilities: 3D from View, Color by Category, Tab Color by File.
 
 Extension pyRevit cho Revit có nút **Export Excel**: xuất một hoặc nhiều bảng thống kê (Schedule) ra file Excel `.xlsx`.
 
@@ -30,6 +30,12 @@ Extension pyRevit cho Revit có nút **Export Excel**: xuất một hoặc nhi�
 - **Tự động**: khi pyRevit khởi động, `startup.py` đăng ký bộ cập nhật (IUpdater). Đổi Scale hoặc tên view, đặt khung mới hoặc copy khung sang view khác thì `TiLe` tự đổi theo.
 - Nút **Cập nhật tỉ lệ**: quét toàn dự án, dùng cho các khung đặt từ trước khi cài bản này.
 - Bộ cập nhật đăng ký ở chế độ tuỳ chọn, nên mở file ở máy không cài BIM Tools vẫn bình thường (chỉ không tự cập nhật).
+
+## 3D from View (BIM Tools → Utilities → 3D from View)
+
+- Thay cho Orient to View: đang mở mặt bằng / mặt cắt / mặt đứng (hoặc chọn các view đó trong Project Browser) → bấm nút → mở ngay view 3D `3D - <tên view>` có Section Box cắt đúng theo view.
+- Mặt bằng: box theo vùng Crop (không bật Crop thì theo phạm vi đối tượng) và theo View Range; nhìn xiên từ góc Đông-Nam. Mặt cắt / mặt đứng: box theo Crop + Far Clip, nhìn thẳng như view gốc.
+- Đang ở 3D hoặc sheet thì hiện danh sách view để chọn. Lần sau bấm lại với cùng view thì cập nhật view 3D cũ, không tạo thêm.
 
 ## Tô màu Category (BIM Tools → Utilities → Color by Category)
 
