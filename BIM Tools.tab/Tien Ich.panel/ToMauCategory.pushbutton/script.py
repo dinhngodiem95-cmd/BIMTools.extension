@@ -1,0 +1,139 @@
+# -*- coding: utf-8 -*-
+"""Tô màu theo Category trong view hiện tại (override Visibility/Graphics của view)."""
+from pyrevit import revit, DB, forms, script
+
+doc = revit.doc
+view = revit.active_view
+output = script.get_output()
+
+# Bảng màu dễ phân biệt (R, G, B)
+PALETTE = [
+    (230, 25, 75), (60, 180, 75), (255, 225, 25), (0, 130, 200), (245, 130, 48),
+    (145, 30, 180), (70, 240, 240), (240, 50, 230), (210, 245, 60), (250, 190, 190),
+    (0, 128, 128), (230, 190, 255), (170, 110, 40), (255, 250, 200), (128, 0, 0),
+    (170, 255, 195), (128, 128, 0), (255, 215, 180), (0, 0, 128), (128, 128, 128),
+]
+
+# Màu gợi ý cho category hay gặp (giữ cố định giữa các lần chạy)
+FIXED = {
+    DB.BuiltInCategory.OST_Walls: (230, 190, 140),
+    DB.BuiltInCategory.OST_Floors: (160, 160, 160),
+    DB.BuiltInCategory.OST_StructuralColumns: (230, 25, 75),
+    DB.BuiltInCategory.OST_Columns: (240, 110, 110),
+    DB.BuiltInCategory.OST_StructuralFraming: (0, 130, 200),
+    DB.BuiltInCategory.OST_Doors: (145, 30, 180),
+    DB.BuiltInCategory.OST_Windows: (70, 200, 240),
+    DB.BuiltInCategory.OST_CurtainWallPanels: (120, 200, 255),
+    DB.BuiltInCategory.OST_CurtainWallMullions: (60, 60, 60),
+    DB.BuiltInCategory.OST_Roofs: (170, 110, 40),
+    DB.BuiltInCategory.OST_Ceilings: (255, 250, 200),
+    DB.BuiltInCategory.OST_Stairs: (245, 130, 48),
+    DB.BuiltInCategory.OST_StairsRailing: (128, 128, 0),
+    DB.BuiltInCategory.OST_GenericModel: (60, 180, 75),
+    DB.BuiltInCategory.OST_StructuralFoundation: (128, 0, 0),
+    DB.BuiltInCategory.OST_Furniture: (240, 50, 230),
+    DB.BuiltInCategory.OST_PlumbingFixtures: (0, 128, 128),
+    DB.BuiltInCategory.OST_Ramps: (255, 215, 180),
+}
+
+
+def solid_fill_id():
+    for fp in DB.FilteredElementCollector(doc).OfClass(DB.FillPatternElement):
+        pat = fp.GetFillPattern()
+        if pat.IsSolidFill and pat.Target == DB.FillPatternTarget.Drafting:
+            return fp.Id
+    return DB.ElementId.InvalidElementId
+
+
+def categories_in_view():
+    counts = {}
+    for e in DB.FilteredElementCollector(doc, view.Id).WhereElementIsNotElementType():
+        cat = e.Category
+        if cat is None or cat.CategoryType != DB.CategoryType.Model:
+            continue
+        if cat.Parent is not None:
+            cat = cat.Parent
+        if not cat.AllowsBoundParameters and cat.Id.IntegerValue > 0:
+            continue
+        key = cat.Id.IntegerValue
+        if key not in counts:
+            counts[key] = [cat, 0]
+        counts[key][1] += 1
+    return sorted(counts.values(), key=lambda x: x[0].Name)
+
+
+def swatch(rgb):
+    return '<span style="display:inline-block;width:40px;height:14px;background:rgb({},{},{});border:1px solid #444"></span>'.format(*rgb)
+
+
+# ---------------------------------------------------------------- kiểm tra view
+if view.ViewTemplateId != DB.ElementId.InvalidElementId:
+    tpl = doc.GetElement(view.ViewTemplateId)
+    forms.alert(u"View \"{}\" đang gắn View Template \"{}\" nên không đổi được màu.\n"
+                u"Bỏ View Template của view (Properties → View Template → <None>) rồi chạy lại.".format(view.Name, tpl.Name),
+                title=u"Tô màu Category", exitscript=True)
+
+action = forms.CommandSwitchWindow.show(
+    [u"Tô màu theo Category", u"Xóa màu đã tô"],
+    message=u"View: {}".format(view.Name))
+if not action:
+    script.exit()
+
+cats = categories_in_view()
+if not cats:
+    forms.alert(u"Không có đối tượng mô hình nào trong view.", exitscript=True)
+
+class CatItem(forms.TemplateListItem):
+    def __init__(self, cat, count):
+        forms.TemplateListItem.__init__(self, cat, checked=True)
+        self._label = u"{} ({})".format(cat.Name, count)
+
+    @property
+    def name(self):
+        return self._label
+
+
+items = [CatItem(c, n) for c, n in cats]
+picked = forms.SelectFromList.show(items, title=action + u" – chọn Category", multiselect=True,
+                                   button_name=u"Thực hiện")
+if not picked:
+    script.exit()
+
+if action == u"Xóa màu đã tô":
+    with revit.Transaction(u"BIM Tools: Xóa màu Category"):
+        for c in picked:
+            view.SetCategoryOverrides(c.Id, DB.OverrideGraphicSettings())
+    forms.alert(u"Đã xóa màu {} category trong view \"{}\".".format(len(picked), view.Name))
+    script.exit()
+
+solid = solid_fill_id()
+used = set(FIXED.values())
+spare = [p for p in PALETTE if p not in used]
+legend = []
+with revit.Transaction(u"BIM Tools: Tô màu Category"):
+    i = 0
+    for c in picked:
+        try:
+            bic = DB.BuiltInCategory(c.Id.IntegerValue)
+        except Exception:
+            bic = None
+        rgb = FIXED.get(bic)
+        if rgb is None:
+            rgb = spare[i % len(spare)] if spare else PALETTE[i % len(PALETTE)]
+            i += 1
+        col = DB.Color(rgb[0], rgb[1], rgb[2])
+        ogs = DB.OverrideGraphicSettings()
+        ogs.SetSurfaceForegroundPatternId(solid)
+        ogs.SetSurfaceForegroundPatternColor(col)
+        ogs.SetCutForegroundPatternId(solid)
+        ogs.SetCutForegroundPatternColor(col)
+        try:
+            view.SetCategoryOverrides(c.Id, ogs)
+            legend.append((c.Name, rgb))
+        except Exception:
+            pass
+
+output.print_md(u"### Màu theo Category – view *{}*".format(view.Name))
+for name, rgb in legend:
+    output.print_html(u'{} &nbsp; {}'.format(swatch(rgb), name))
+output.print_md(u"\n*Chạy lại nút và chọn **Xóa màu đã tô** để trả về như cũ.*")
