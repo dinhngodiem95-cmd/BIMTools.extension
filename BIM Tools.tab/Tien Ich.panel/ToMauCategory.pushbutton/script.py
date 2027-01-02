@@ -98,7 +98,7 @@ if action == A_CLEAR:
                     n += 1
             except Exception:
                 pass
-    forms.alert(u"Đã xóa màu {} category trong view "{}".".format(n, view.Name))
+    forms.alert(u"Đã xóa màu {} category trong view '{}'.".format(n, view.Name))
     script.exit()
 
 cats = categories_in_view()
