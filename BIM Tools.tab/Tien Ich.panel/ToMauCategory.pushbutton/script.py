@@ -36,6 +36,8 @@ FIXED = {
     DB.BuiltInCategory.OST_Ramps: (255, 215, 180),
 }
 
+FIXED_INT = dict((int(k), v) for k, v in FIXED.items())
+
 
 def solid_fill_id():
     for fp in DB.FilteredElementCollector(doc).OfClass(DB.FillPatternElement):
@@ -113,11 +115,7 @@ legend = []
 with revit.Transaction(u"BIM Tools: Tô màu Category"):
     i = 0
     for c in picked:
-        try:
-            bic = DB.BuiltInCategory(c.Id.IntegerValue)
-        except Exception:
-            bic = None
-        rgb = FIXED.get(bic)
+        rgb = FIXED_INT.get(c.Id.IntegerValue)
         if rgb is None:
             rgb = spare[i % len(spare)] if spare else PALETTE[i % len(PALETTE)]
             i += 1
