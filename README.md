@@ -32,7 +32,7 @@ Extension pyRevit cho Revit có nút **Xuất Excel**: xuất một hoặc nhi�
 ## Tô màu Category (BIM Tools → Tiện ích → Tô màu Category)
 
 - Tô mỗi Category trong view đang mở một màu riêng (mặt cắt + bề mặt, nét đặc) để dễ nhận biết trong 3D.
-- Chọn **Tô màu theo Category** hoặc **Xóa màu đã tô**, rồi tick các Category muốn áp dụng. Bảng chú thích màu hiện trong cửa sổ kết quả.
+- Chọn **Tô màu theo Category**, **Tô màu – tự chọn màu từng Category** (mở bảng màu cho từng Category, màu đã chọn được nhớ cho lần sau) hoặc **Xóa màu đã tô**, rồi tick các Category. Chọn mức màu: Nhạt / Rất nhạt / Đậm. Bảng chú thích màu hiện trong cửa sổ kết quả.
 - Chỉ đổi Visibility/Graphics của view, không đổi vật liệu. View đang gắn View Template thì phải bỏ template trước.
 
 ## Yêu cầu

@@ -75,8 +75,11 @@ if view.ViewTemplateId != DB.ElementId.InvalidElementId:
                 u"Bỏ View Template của view (Properties → View Template → <None>) rồi chạy lại.".format(view.Name, tpl.Name),
                 title=u"Tô màu Category", exitscript=True)
 
+A_AUTO = u"Tô màu theo Category"
+A_PICK = u"Tô màu – tự chọn màu từng Category"
+A_CLEAR = u"Xóa màu đã tô"
 action = forms.CommandSwitchWindow.show(
-    [u"Tô màu theo Category", u"Xóa màu đã tô"],
+    [A_AUTO, A_PICK, A_CLEAR],
     message=u"View: {}".format(view.Name))
 if not action:
     script.exit()
@@ -101,12 +104,49 @@ picked = forms.SelectFromList.show(items, title=action + u" – chọn Category"
 if not picked:
     script.exit()
 
-if action == u"Xóa màu đã tô":
+if action == A_CLEAR:
     with revit.Transaction(u"BIM Tools: Xóa màu Category"):
         for c in picked:
             view.SetCategoryOverrides(c.Id, DB.OverrideGraphicSettings())
     forms.alert(u"Đã xóa màu {} category trong view \"{}\".".format(len(picked), view.Name))
     script.exit()
+
+LEVELS = [(u"Nhạt (khuyên dùng)", 0.45), (u"Rất nhạt", 0.7), (u"Đậm (màu gốc)", 0.0)]
+lv = forms.CommandSwitchWindow.show([x[0] for x in LEVELS], message=u"Mức độ màu")
+if not lv:
+    script.exit()
+light = dict(LEVELS)[lv]
+
+
+def lighten(rgb, k):
+    return tuple(int(round(c + (255 - c) * k)) for c in rgb)
+
+
+# màu người dùng đã chọn ở các lần trước (lưu trong cấu hình pyRevit)
+cfg = script.get_config()
+saved = {}
+try:
+    for kv in (cfg.get_option("custom_colors", "") or "").split(";"):
+        if kv:
+            k, v = kv.split("=")
+            saved[int(k)] = tuple(int(x) for x in v.split(","))
+except Exception:
+    saved = {}
+
+
+def pick_color(title, rgb):
+    import clr
+    clr.AddReference("System.Windows.Forms")
+    clr.AddReference("System.Drawing")
+    from System.Windows.Forms import ColorDialog, DialogResult
+    from System.Drawing import Color as DColor
+    dlg = ColorDialog()
+    dlg.FullOpen = True
+    dlg.Color = DColor.FromArgb(rgb[0], rgb[1], rgb[2])
+    forms.alert(u"Chọn màu cho: {}".format(title), title=u"Tô màu Category", warn_icon=False)
+    if dlg.ShowDialog() == DialogResult.OK:
+        return (dlg.Color.R, dlg.Color.G, dlg.Color.B)
+    return None
 
 solid = solid_fill_id()
 used = set(FIXED.values())
@@ -115,10 +155,21 @@ legend = []
 with revit.Transaction(u"BIM Tools: Tô màu Category"):
     i = 0
     for c in picked:
-        rgb = FIXED_INT.get(c.Id.IntegerValue)
+        cid = c.Id.IntegerValue
+        rgb = saved.get(cid) or FIXED_INT.get(cid)
         if rgb is None:
             rgb = spare[i % len(spare)] if spare else PALETTE[i % len(PALETTE)]
             i += 1
+        if action == A_PICK:
+            chosen = pick_color(c.Name, rgb)
+            if chosen:
+                rgb = chosen
+                saved[cid] = chosen
+        if cid in saved and saved[cid] == rgb:
+            final = rgb          # màu tự chọn: giữ đúng màu người dùng chọn
+        else:
+            final = lighten(rgb, light)
+        rgb = final
         col = DB.Color(rgb[0], rgb[1], rgb[2])
         ogs = DB.OverrideGraphicSettings()
         ogs.SetSurfaceForegroundPatternId(solid)
@@ -130,6 +181,10 @@ with revit.Transaction(u"BIM Tools: Tô màu Category"):
             legend.append((c.Name, rgb))
         except Exception:
             pass
+
+if action == A_PICK:
+    cfg.custom_colors = u";".join(u"{}={},{},{}".format(k, *v) for k, v in saved.items())
+    script.save_config()
 
 output.print_md(u"### Màu theo Category – view *{}*".format(view.Name))
 for name, rgb in legend:
