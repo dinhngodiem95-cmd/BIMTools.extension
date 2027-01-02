@@ -1,6 +1,6 @@
-# BIM Tools
+# BIM Tools – pyRevit extension
 
-**Tên nút (tiếng Anh):** Sheets: Rename Sheets, Views to Sheets, Update Scale · Modify: Swap Int/Ext · Selection: Select Host, Select Hosted · Schedules: Export Excel · Utilities: Tab Color by File, Color by Category. – pyRevit extension
+**Các nút:** Sheets: Rename Sheets, Views to Sheets, Update Scale · Modify: Swap Int/Ext · Selection: Select Host, Select Hosted · Schedules: Export Excel · Utilities: Tab Color by File, Color by Category.
 
 Extension pyRevit cho Revit có nút **Export Excel**: xuất một hoặc nhiều bảng thống kê (Schedule) ra file Excel `.xlsx`.
 
