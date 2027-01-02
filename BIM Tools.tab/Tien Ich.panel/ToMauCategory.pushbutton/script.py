@@ -84,6 +84,23 @@ action = forms.CommandSwitchWindow.show(
 if not action:
     script.exit()
 
+if action == A_CLEAR:
+    # Xoá màu của MỌI category mô hình đang được tô trong view (không cần chọn)
+    n = 0
+    with revit.Transaction(u"BIM Tools: Xóa màu Category"):
+        for c in doc.Settings.Categories:
+            if c.CategoryType != DB.CategoryType.Model:
+                continue
+            try:
+                o = view.GetCategoryOverrides(c.Id)
+                if o.SurfaceForegroundPatternColor.IsValid or o.CutForegroundPatternColor.IsValid:
+                    view.SetCategoryOverrides(c.Id, DB.OverrideGraphicSettings())
+                    n += 1
+            except Exception:
+                pass
+    forms.alert(u"Đã xóa màu {} category trong view "{}".".format(n, view.Name))
+    script.exit()
+
 cats = categories_in_view()
 if not cats:
     forms.alert(u"Không có đối tượng mô hình nào trong view.", exitscript=True)
@@ -104,12 +121,7 @@ picked = forms.SelectFromList.show(items, title=action + u" – chọn Category"
 if not picked:
     script.exit()
 
-if action == A_CLEAR:
-    with revit.Transaction(u"BIM Tools: Xóa màu Category"):
-        for c in picked:
-            view.SetCategoryOverrides(c.Id, DB.OverrideGraphicSettings())
-    forms.alert(u"Đã xóa màu {} category trong view \"{}\".".format(len(picked), view.Name))
-    script.exit()
+
 
 LEVELS = [(u"Nhạt (khuyên dùng)", 0.45), (u"Rất nhạt", 0.7), (u"Đậm (màu gốc)", 0.0)]
 lv = forms.CommandSwitchWindow.show([x[0] for x in LEVELS], message=u"Mức độ màu")
