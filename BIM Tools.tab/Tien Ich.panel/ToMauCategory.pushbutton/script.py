@@ -4,6 +4,9 @@ import os
 import clr
 clr.AddReference("System.Windows.Forms")
 clr.AddReference("System.Drawing")
+clr.AddReference("PresentationFramework")
+clr.AddReference("PresentationCore")
+clr.AddReference("WindowsBase")
 from System.Windows.Forms import ColorDialog, DialogResult
 from System.Drawing import Color as DColor
 from System.Windows import Thickness, VerticalAlignment
