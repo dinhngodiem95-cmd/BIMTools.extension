@@ -1,0 +1,59 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Tô màu theo Category"
+        Width="620" Height="680" MinWidth="520" MinHeight="480"
+        WindowStartupLocation="CenterScreen" ShowInTaskbar="False">
+    <Window.Resources>
+        <Style TargetType="Button">
+            <Setter Property="Margin" Value="3,2"/>
+            <Setter Property="Padding" Value="8,3"/>
+        </Style>
+        <Style TargetType="TextBlock">
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Margin" Value="3,2"/>
+        </Style>
+    </Window.Resources>
+    <Grid Margin="8">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <TextBlock Grid.Row="0" x:Name="tx_view" FontWeight="Bold"/>
+
+        <GroupBox Grid.Row="1" Header="Dải màu" Margin="0,4">
+            <StackPanel>
+                <DockPanel>
+                    <ComboBox x:Name="cmb_pal" Width="200" Margin="3,2" SelectionChanged="pal_changed"/>
+                    <Button Content="Áp dải màu cho tất cả" Click="apply_palette"/>
+                    <Button Content="Lưu dải hiện tại thành 'Tự tạo'" Click="save_custom"/>
+                </DockPanel>
+                <TextBlock Foreground="Gray" TextWrapping="Wrap"
+                           Text="Bấm vào ô màu bên dưới để sửa màu trong dải. Dải 'Tự tạo' được nhớ cho lần sau."/>
+                <WrapPanel x:Name="wp_pal" Margin="0,2"/>
+            </StackPanel>
+        </GroupBox>
+
+        <DockPanel Grid.Row="2" Margin="0,2">
+            <TextBlock Text="Độ nhạt:"/>
+            <TextBlock x:Name="tx_light" Width="40" DockPanel.Dock="Right"/>
+            <Slider x:Name="sl_light" Minimum="0" Maximum="80" Value="40" TickFrequency="10"
+                    IsSnapToTickEnabled="True" ValueChanged="light_changed" Margin="3,4"/>
+        </DockPanel>
+
+        <GroupBox Grid.Row="3" Header="Category trong view (bấm ô màu để đổi riêng; bỏ tick = không tô)">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel x:Name="sp_rows"/>
+            </ScrollViewer>
+        </GroupBox>
+
+        <DockPanel Grid.Row="4" Margin="0,6,0,0" LastChildFill="False">
+            <Button DockPanel.Dock="Left" Content="Xóa màu đã tô" Click="clear_click"/>
+            <Button DockPanel.Dock="Right" Content="Đóng" MinWidth="70" Click="close_click"/>
+            <Button DockPanel.Dock="Right" Content="Tô màu" FontWeight="Bold" MinWidth="100" Click="apply_click"/>
+        </DockPanel>
+    </Grid>
+</Window>

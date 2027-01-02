@@ -1,3 +1,3 @@
 title: "Tô màu\nCategory"
-tooltip: "Tô mỗi Category (Tường, Sàn, Cột, Dầm, Cửa...) một màu riêng trong view đang mở (thường là 3D) để dễ nhận biết. Bấm lại chọn \"Xóa màu\" để trả về như cũ. Chỉ thay đổi hiển thị của view, không đổi vật liệu."
+tooltip: "Tô mỗi Category một màu trong view đang mở để dễ nhận biết trong 3D. Chọn dải màu có sẵn (Pastel, Kiến trúc, Lạnh, Nóng...) hoặc tự tạo dải màu riêng (được nhớ cho lần sau), chỉnh độ nhạt, đổi màu riêng từng Category. Có nút Xóa màu."
 author: "BIM Tools"
